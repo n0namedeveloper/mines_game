@@ -56,19 +56,27 @@ void save_scores(char *filename, Player *list_of_players, const int size) {
     fclose(file);
 }
 
-bool add_player_to_list(Player list_of_players[], int *size_of_list, const Player player) {
+bool add_player_to_list(Player list_of_players[], int *size_of_list, const Player new_player) {
     assert(list_of_players != NULL && size_of_list != NULL);
+    bool found = false;
+
+
+    for (int i = 0; i < *size_of_list; i++) {
+        if (strcmp(list_of_players[i].name, new_player.name) == 0) {
+            if (list_of_players[i].score < new_player.score) {
+                list_of_players[i].score = new_player.score;
+                sort_players(list_of_players, *size_of_list);
+            }
+            return true;
+        }
+    }
 
     if (*size_of_list < PLAYERS_LIMIT) {
-        list_of_players[*size_of_list] = player;
+        list_of_players[*size_of_list] = new_player;
         (*size_of_list)++;
         sort_players(list_of_players, *size_of_list);
         return true;
-    } else if (*size_of_list == PLAYERS_LIMIT && player.score > list_of_players[PLAYERS_LIMIT - 1].score) {
-        list_of_players[PLAYERS_LIMIT - 1] = player;
-        sort_players(list_of_players, PLAYERS_LIMIT);
-        return true;
-    } else {
-        return false;
     }
+
+    return false;
 }

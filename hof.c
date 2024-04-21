@@ -78,7 +78,7 @@ bool add_player_to_list(Player list_of_players[], int *size_of_list, const Playe
         *size_of_list = *size_of_list + 1;
         sort_players(list_of_players, *size_of_list);
         return true;
-    } else if (player.score > list_of_players[PLAYERS_LIMIT - 1].score) {
+    } else if (*size_of_list == PLAYERS_LIMIT && player.score > list_of_players[PLAYERS_LIMIT - 1].score) {
         list_of_players[PLAYERS_LIMIT - 1] = player;
         sort_players(list_of_players, PLAYERS_LIMIT);
         return true;

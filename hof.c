@@ -77,15 +77,14 @@ bool add_player_to_list(Player list_of_players[], int *size_of_list, const Playe
         list_of_players[*size_of_list] = player;
         *size_of_list = *size_of_list + 1;
         sort_players(list_of_players, *size_of_list);
+        return true;
     } else if (player.score > list_of_players[PLAYERS_LIMIT - 1].score) {
         list_of_players[PLAYERS_LIMIT - 1] = player;
         sort_players(list_of_players, PLAYERS_LIMIT);
+        return true;
     } else {
         return false;
     }
-
-    return true;
-
 }
 
 /**

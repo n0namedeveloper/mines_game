@@ -1,7 +1,6 @@
 #include "greatest.h"
 #include "../board.h"
 #include "../game.h"
-#include <time.h>
 
 TEST verify_with_high_coordinates() {
     Board *board = create_board(10, 10, 5);
@@ -44,8 +43,7 @@ TEST is_game_solved_if_solved() {
             }
         }
     }
-
-            ASSERT(is_game_solved(game->board)); // Перевіряємо, чи гра вирішена правильно
+            ASSERT(is_game_solved(game->board));
     destroy_game(game);
             PASS();
 }
@@ -62,18 +60,17 @@ TEST open_mines_after_win() {
             }
         }
     }
-    open_all_mines(game->board); // Відкриваємо всі міни
+    open_all_mines(game->board);
     for (int row = 0; row < game->board->row_count; row++) {
         for (int column = 0; column < game->board->column_count; column++) {
             if (game->board->tiles[row][column]->is_mine) {
-                        ASSERT_EQ(MARKED, game->board->tiles[row][column]->tile_state); // Перевіряємо, чи всі міни відкриті
+                        ASSERT_EQ(MARKED, game->board->tiles[row][column]->tile_state);
             }
         }
     }
     destroy_game(game);
             PASS();
 }
-
 
 SUITE (test_board) {
             RUN_TEST(verify_with_high_coordinates);

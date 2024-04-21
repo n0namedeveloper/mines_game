@@ -1,8 +1,6 @@
-// Додамо #include <time.h> для використання time() функції
 #include "greatest.h"
 #include "../board.h"
 #include "../game.h"
-#include <time.h>
 
 TEST open_mine() {
     Game *game = create_game();
@@ -15,11 +13,10 @@ TEST open_mine() {
             }
         }
     }
-            ASSERT_EQ(FAILED, game->game_state); // Очікуємо, що гра завершилась неуспішно
+            ASSERT_EQ(FAILED, game->game_state);
     destroy_game(game);
             PASS();
 }
-
 
 TEST open_tile_with_bad_coordinates() {
     Game *game = create_game();
@@ -49,11 +46,11 @@ TEST count_score_after_move() {
         if (!game->board->tiles[row][column]->is_mine) {
             open_tile(game, row, column);
             score += game->board->tiles[row][column]->value;
+                    ASSERT_EQ(score, game->player->score);
             is_closed_tile_open = true;
         }
     }
 
-            ASSERT_EQ(score, game->player->score); // Перевіряємо, чи рахунок правильний
     destroy_game(game);
             PASS();
 }
@@ -67,15 +64,15 @@ TEST count_score_when_game_failed() {
         for (int column = 0; column < game->board->column_count; column++) {
             if (game->board->tiles[row][column]->is_mine) {
                 open_tile(game, row, column);
+                        ASSERT_EQ(15, game->player->score);
+                break;
             }
         }
     }
 
-            ASSERT_EQ(15, game->player->score); // Перевіряємо, чи рахунок правильний
     destroy_game(game);
             PASS();
 }
-
 
 SUITE (test_game) {
             RUN_TEST(open_mine);
@@ -83,3 +80,4 @@ SUITE (test_game) {
             RUN_TEST(count_score_after_move);
             RUN_TEST(count_score_when_game_failed);
 }
+

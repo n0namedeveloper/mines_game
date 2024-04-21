@@ -1,3 +1,4 @@
+// ui.c
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
@@ -99,4 +100,18 @@ void print_play_field(Game *game, int input_row, int input_column) {
 
 void print_input_rules() {
     printf("Zadajte číslo riadka, medzeru a číslo stĺpca. Napr. 2 3, 5 9\n");
+}
+
+// str_utils.c
+#include <ctype.h>
+#include "str_utils.h"
+
+/** Remove all spaces from a string. */
+void str_remove_spaces(char *str) {
+    const char *character = str;
+    do {
+        while (isspace(*character)) {
+            ++character;
+        }
+    } while ((*str++ = *character++));
 }

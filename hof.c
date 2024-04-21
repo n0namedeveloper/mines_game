@@ -16,66 +16,52 @@ void sort_players(Player *list_of_players, const int size) {
     }
 }
 
-
-/**
-
-    Load hall of fame from the file
-
-    @return the number of loaded entries or 0, if there was error in loading
-    */
 int read_scores(char *filename, Player *list_of_players) {
     assert(filename != NULL);
     assert(list_of_players != NULL);
-    FILE *file = fopen(filename, "r");
 
+    FILE *file = fopen(filename, "r");
     if (file == NULL) {
         return 0;
     }
-    int index_of_player = 0;
-    while (fscanf(file, "%s %d", list_of_players[index_of_player].name,
-                  &list_of_players[index_of_player].score) != EOF
-           && index_of_player < PLAYERS_LIMIT) {
 
+    memset(list_of_players, 0, sizeof(Player) * PLAYERS_LIMIT);  // Initialize all players to zero
+
+    int index_of_player = 0;
+    while (index_of_player < PLAYERS_LIMIT && fscanf(file, "%29s %d", list_of_players[index_of_player].name,
+                                                     &list_of_players[index_of_player].score) == 2) {
         index_of_player++;
     }
 
     fclose(file);
     sort_players(list_of_players, index_of_player);
     return index_of_player;
-
 }
 
-/**
-
-    Save the hall of fame array to the file
-    */
 void save_scores(char *filename, Player *list_of_players, const int size) {
     assert(filename != NULL);
     assert(list_of_players != NULL);
-    FILE *file = fopen(filename, "w");
 
-    if (file == NULL) { return; }
+    FILE *file = fopen(filename, "w");
+    if (file == NULL) {
+        return;
+    }
+
     for (int i = 0; i < size; i++) {
         if (i < PLAYERS_LIMIT) {
             fprintf(file, "%s %d\n", list_of_players[i].name, list_of_players[i].score);
         }
     }
-    fclose(file);
 
+    fclose(file);
 }
 
-/**
-
-    Add Player to the hall of fame array
-
-    @return true, if Player (entry) was added to the list, false otherwise
-    */
 bool add_player_to_list(Player list_of_players[], int *size_of_list, const Player player) {
     assert(list_of_players != NULL && size_of_list != NULL);
 
     if (*size_of_list < PLAYERS_LIMIT) {
         list_of_players[*size_of_list] = player;
-        *size_of_list = *size_of_list + 1;
+        (*size_of_list)++;
         sort_players(list_of_players, *size_of_list);
         return true;
     } else if (*size_of_list == PLAYERS_LIMIT && player.score > list_of_players[PLAYERS_LIMIT - 1].score) {
@@ -86,8 +72,3 @@ bool add_player_to_list(Player list_of_players[], int *size_of_list, const Playe
         return false;
     }
 }
-
-/**
-
-    Sort players by score in descending order
-    */

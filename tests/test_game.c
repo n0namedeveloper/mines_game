@@ -15,10 +15,11 @@ TEST open_mine() {
             }
         }
     }
-            ASSERT_EQ(FAILED, game->game_state);
+            ASSERT_EQ(FAILED, game->game_state); // Очікуємо, що гра завершилась неуспішно
     destroy_game(game);
             PASS();
 }
+
 
 TEST open_tile_with_bad_coordinates() {
     Game *game = create_game();
@@ -37,8 +38,6 @@ TEST open_tile_with_bad_coordinates() {
 }
 
 TEST count_score_after_move() {
-    // Додамо ініціалізацію генератора випадкових чисел
-    srand(time(NULL));
     Game *game = create_game();
     Board *board = create_board(10, 10, 70);
     game->board = board;
@@ -50,18 +49,16 @@ TEST count_score_after_move() {
         if (!game->board->tiles[row][column]->is_mine) {
             open_tile(game, row, column);
             score += game->board->tiles[row][column]->value;
-                    ASSERT_EQ(score, game->player->score);
             is_closed_tile_open = true;
         }
     }
 
+            ASSERT_EQ(score, game->player->score); // Перевіряємо, чи рахунок правильний
     destroy_game(game);
             PASS();
 }
 
 TEST count_score_when_game_failed() {
-    // Додамо ініціалізацію генератора випадкових чисел
-    srand(time(NULL));
     Game *game = create_game();
     Board *board = create_board(10, 10, 30);
     game->board = board;
@@ -70,15 +67,15 @@ TEST count_score_when_game_failed() {
         for (int column = 0; column < game->board->column_count; column++) {
             if (game->board->tiles[row][column]->is_mine) {
                 open_tile(game, row, column);
-                        ASSERT_EQ(15, game->player->score);
-                break;
             }
         }
     }
 
+            ASSERT_EQ(15, game->player->score); // Перевіряємо, чи рахунок правильний
     destroy_game(game);
             PASS();
 }
+
 
 SUITE (test_game) {
             RUN_TEST(open_mine);

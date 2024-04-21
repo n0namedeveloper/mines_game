@@ -44,7 +44,8 @@ TEST is_game_solved_if_solved() {
             }
         }
     }
-            ASSERT(is_game_solved(game->board));
+
+            ASSERT(is_game_solved(game->board)); // Перевіряємо, чи гра вирішена правильно
     destroy_game(game);
             PASS();
 }
@@ -61,17 +62,18 @@ TEST open_mines_after_win() {
             }
         }
     }
-    open_all_mines(game->board);
+    open_all_mines(game->board); // Відкриваємо всі міни
     for (int row = 0; row < game->board->row_count; row++) {
         for (int column = 0; column < game->board->column_count; column++) {
             if (game->board->tiles[row][column]->is_mine) {
-                        ASSERT_EQ(MARKED, game->board->tiles[row][column]->tile_state);
+                        ASSERT_EQ(MARKED, game->board->tiles[row][column]->tile_state); // Перевіряємо, чи всі міни відкриті
             }
         }
     }
     destroy_game(game);
             PASS();
 }
+
 
 SUITE (test_board) {
             RUN_TEST(verify_with_high_coordinates);

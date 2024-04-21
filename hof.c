@@ -4,29 +4,35 @@
 #include <string.h>
 #include <assert.h>
 
+// Helper function to swap two players
+void swap_players(Player *a, Player *b) {
+    Player temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+// Sort players by score in descending order
 void sort_players(Player *list_of_players, const int size) {
     for (int i = 0; i < size - 1; i++) {
         for (int j = 0; j < size - i - 1; j++) {
             if (list_of_players[j].score < list_of_players[j + 1].score) {
-                Player temp = list_of_players[j];
-                list_of_players[j] = list_of_players[j + 1];
-                list_of_players[j + 1] = temp;
+                swap_players(&list_of_players[j], &list_of_players[j + 1]);
             }
         }
     }
 }
 
-int read_scores(char *filename, Player *list_of_players) {
-    assert(filename != NULL);
-    assert(list_of_players != NULL);
+// Read scores from a file and sort them
+int read_scores(const char *filename, Player *list_of_players) {
+    assert(filename && list_of_players);
 
     FILE *file = fopen(filename, "r");
-    if (file == NULL) {
+    if (!file) {
+        perror("Failed to open file");
         return 0;
     }
 
-    memset(list_of_players, 0, sizeof(Player) * PLAYERS_LIMIT);  // Initialize all players to zero
-
+    memset(list_of_players, 0, sizeof(Player) * PLAYERS_LIMIT);
     int index_of_player = 0;
     while (index_of_player < PLAYERS_LIMIT && fscanf(file, "%29s %d", list_of_players[index_of_player].name,
                                                      &list_of_players[index_of_player].score) == 2) {
@@ -38,28 +44,26 @@ int read_scores(char *filename, Player *list_of_players) {
     return index_of_player;
 }
 
-void save_scores(char *filename, Player *list_of_players, const int size) {
-    assert(filename != NULL);
-    assert(list_of_players != NULL);
+// Save scores to a file
+void save_scores(const char *filename, const Player *list_of_players, int size) {
+    assert(filename && list_of_players);
 
     FILE *file = fopen(filename, "w");
-    if (file == NULL) {
+    if (!file) {
+        perror("Failed to open file for writing");
         return;
     }
 
-    for (int i = 0; i < size; i++) {
-        if (i < PLAYERS_LIMIT) {
-            fprintf(file, "%s %d\n", list_of_players[i].name, list_of_players[i].score);
-        }
+    for (int i = 0; i < size && i < PLAYERS_LIMIT; i++) {
+        fprintf(file, "%s %d\n", list_of_players[i].name, list_of_players[i].score);
     }
 
     fclose(file);
 }
 
-bool add_player_to_list(Player list_of_players[], int *size_of_list, const Player new_player) {
-    assert(list_of_players != NULL && size_of_list != NULL);
-    bool found = false;
-
+// Add a new player to the list or update the score if the player exists
+bool add_player_to_list(Player *list_of_players, int *size_of_list, const Player new_player) {
+    assert(list_of_players && size_of_list);
 
     for (int i = 0; i < *size_of_list; i++) {
         if (strcmp(list_of_players[i].name, new_player.name) == 0) {

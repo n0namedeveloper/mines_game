@@ -8,28 +8,14 @@
  * Adds value of opened tile to the score.
  * If game is solved/failed then multiples/divide the score by 2.
  */
-//void update_player_score(Game *game, int input_row, int input_column) {
-//    // Додаємо значення відкритої клітинки до рахунку лише якщо гра триває
-//    if (game->game_state == PLAYING) {
-//        game->player->score += game->board->tiles[input_row][input_column]->value;
-//    }
-//    // Переносимо логіку зміни рахунку при завершенні гри в інші частини коду, де стан гри змінюється
-//}
 
-void update_player_score(Game *game, int input_row, int input_column) {
-
+void update_player_score(Game *game) {
     if (game->game_state == FAILED) {
         game->player->score /= 2;
-    } else {
-        game->player->score +=
-                game->board->tiles[input_row][input_column]->value;
-    }
-    if (game->game_state == SOLVED) {
+    } else if (game->game_state == SOLVED) {
         game->player->score *= 2;
     }
 }
-
-
 
 /**
  * Open neighbour Tile if value of the clue is 0.
@@ -71,43 +57,33 @@ Game *create_game() {
  * Checks if input coordinates are in the correct range if Game state is playing.
  * Can change Game state to solved or failed.
  */
+
 void open_tile(Game *game, int input_row, int input_column) {
-    // Перевірка, чи гра все ще триває та чи введені координати коректні
     if (game->game_state != PLAYING || !is_input_data_correct(game->board, input_row, input_column)) {
         return;
     }
 
     Tile *tile = game->board->tiles[input_row][input_column];
-
-    // Якщо клітинка вже відкрита або позначена, нічого не робимо
     if (tile->tile_state != CLOSED) {
         return;
     }
 
-    // Відкриття клітинки
     tile->tile_state = OPEN;
-
     if (tile->is_mine) {
-        // Якщо клітинка містить міну, оновлюємо стан гри на FAILED
         game->game_state = FAILED;
-        open_all_mines(game->board); // Відкриваємо всі міни на дошці
+        open_all_mines(game->board);
+        update_player_score(game); // Оновити рахунок після завершення гри
     } else {
-        // Якщо значення клітинки 0, відкриваємо сусідні клітинки
         if (tile->value == 0) {
             open_neighbour_tiles(game, input_row, input_column);
         }
 
-        // Перевірка, чи гра вирішена після кожного відкриття клітинки
         if (is_game_solved(game->board)) {
             game->game_state = SOLVED;
+            update_player_score(game); // Оновити рахунок після завершення гри
         }
     }
-
-    // Важливо: оновлення рахунку гравця винесено з цієї функції
-    // Тепер воно має виконуватись тільки після зміни стану гри на FAILED або SOLVED
-    // Це забезпечить коректність логіки оновлення рахунку відповідно до завдання тесту
 }
-
 
 /**
  * Free pointers of the Player and Game.

@@ -27,7 +27,7 @@ TEST open_tile_with_bad_coordinates() {
 
     for (int row = 0; row < game->board->row_count; row++) {
         for (int column = 0; column < game->board->column_count; column++) {
-                    ASSERT_EQ(CLOSED, game->board->tiles[row][column]->tile_state);
+            ASSERT_EQ(CLOSED, game->board->tiles[row][column]->tile_state);
         }
     }
     destroy_game(game);
@@ -74,7 +74,7 @@ TEST count_score_when_game_failed() {
     PASS();
 }
 
-SUITE (test_game) {
+SUITE(test_game) {
     RUN_TEST(open_mine);
     RUN_TEST(open_tile_with_bad_coordinates);
     RUN_TEST(count_score_after_move);

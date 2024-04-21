@@ -14,7 +14,31 @@ void game_loop(Game *game);
 void print_play_field(Game *game, int input_row, int input_column);
 void print_score(Player *list_of_players, int number_of_all_players);
 void print_input_rules();
+void print_board(Board *board); // Прототип для нової функції
 
+/**
+ * Print current state of the board.
+ */
+void print_board(Board *board) {
+    printf("\nBoard:\n");
+    for (int i = 0; i < board->row_count; i++) {
+        for (int j = 0; j < board->column_count; j++) {
+            Tile *tile = board->tiles[i][j];
+            if (tile->tile_state == OPEN) {
+                if (tile->is_mine) {
+                    printf("* ");
+                } else {
+                    printf("%d ", tile->value);
+                }
+            } else if (tile->tile_state == MARKED) {
+                printf("F ");
+            } else {
+                printf(". ");
+            }
+        }
+        printf("\n");
+    }
+}
 
 /**
  * Ask a player for his name and store in the game.
@@ -27,7 +51,6 @@ void read_player_name(Game *game) {
     str_remove_spaces(name_of_player);
     strcpy(game->player->name, name_of_player);
 }
-
 
 /**
  * Handle whole process of the Game
@@ -42,7 +65,7 @@ void play_game(Game *game) {
     }
 
     while (game->game_state == PLAYING) {
-        print_board(game->board);
+        print_board(game->board); // Виклик нової функції для відображення дошки
         printf("Enter command (o ROW COL or m ROW COL): ");
 
         char command;
@@ -52,7 +75,7 @@ void play_game(Game *game) {
         if (command == 'o') {
             open_tile(game, row, col);
         } else if (command == 'm') {
-            toggle_mine_mark(game, row, col);
+            mine_mark(game, row, col);
         } else {
             printf("Invalid command. Please enter 'o' to open or 'm' to mark a mine.\n");
             continue;
@@ -74,7 +97,6 @@ void play_game(Game *game) {
     }
 }
 
-
 /**
  * Handles players input process
  * Loops until game state is playing
@@ -91,14 +113,11 @@ void game_loop(Game *game) {
             print_input_rules();
         }
         if (input != EOF) {
-            // if input is not empty and is correct then open the tile
-            open_tile(game, input_row - 1, input_column - 1);
+            // if input is not empty and is correct then open the tileopen_tile(game, input_row - 1, input_column - 1);
         }
-
     } while (game->game_state == PLAYING);
     print_play_field(game, input_row, input_column);
 }
-
 
 void print_score(Player *list_of_players, int number_of_all_players) {
     char *text = view_hof(list_of_players, number_of_all_players);
@@ -106,13 +125,11 @@ void print_score(Player *list_of_players, int number_of_all_players) {
     free(text);
 }
 
-
 void print_play_field(Game *game, int input_row, int input_column) {
     char *field = view_play_field(game->board, input_row, input_column);
     printf("\n%s\n", field);
     free(field);
 }
-
 
 void print_input_rules() {
     printf("Zadajte číslo riadka, medzeru a číslo stĺpca. Napr. 2 3, 5 9\n");

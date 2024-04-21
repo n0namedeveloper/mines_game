@@ -40,7 +40,24 @@ void play_game(Game *game) {
     if (size_of_list > 0) {
         print_score(list_of_players, size_of_list);
     }
-    game_loop(game);
+
+    while (game->game_state == PLAYING) {
+        print_board(game->board);
+        printf("Enter command (o ROW COL or m ROW COL): ");
+
+        char command;
+        int row, col;
+        scanf(" %c %d %d", &command, &row, &col);
+
+        if (command == 'o') {
+            open_tile(game, row, col);
+        } else if (command == 'm') {
+            toggle_mine_mark(game, row, col);
+        } else {
+            printf("Invalid command. Please enter 'o' to open or 'm' to mark a mine.\n");
+            continue;
+        }
+    }
 
     if (game->game_state == SOLVED) {
         printf("Gratulujem %s. Riešenie je správne!\n", game->player->name);

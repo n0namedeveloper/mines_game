@@ -4,6 +4,19 @@
 #include <string.h>
 #include <assert.h>
 
+void sort_players(Player *list_of_players, const int size) {
+    for (int i = 0; i < size - 1; i++) {
+        for (int j = 0; j < size - i - 1; j++) {
+            if (list_of_players[j].score < list_of_players[j + 1].score) {
+                Player temp = list_of_players[j];
+                list_of_players[j] = list_of_players[j + 1];
+                list_of_players[j + 1] = temp;
+            }
+        }
+    }
+}
+
+
 /**
 
     Load hall of fame from the file
@@ -79,15 +92,3 @@ bool add_player_to_list(Player list_of_players[], int *size_of_list, const Playe
 
     Sort players by score in descending order
     */
-void sort_players(Player *list_of_players, const int size) {
-    for (int i = 0; i < size - 1; i++) {
-        for (int j = 0; j < size - i - 1; j++) {
-            if (list_of_players[j].score < list_of_players[j + 1].score) {
-                Player temp = list_of_players[j];
-                list_of_players[j] = list_of_players[j + 1];
-                list_of_players[j + 1] = temp;
-            }
-        }
-    }
-}
-

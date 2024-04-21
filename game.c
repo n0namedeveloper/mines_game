@@ -1,7 +1,9 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include <assert.h>
 #include "game.h"
 #include "board.h"
+
 
 /**
  * Change players score.
@@ -14,7 +16,7 @@ void update_player_score(Game *game, int input_row, int input_column) {
         game->player->score /= 2;
     } else {
         game->player->score +=
-                game->board->tiles[input_row][input_column].value;
+                game->board->tiles[input_row][input_column]->value;
     }
     if (game->game_state == SOLVED) {
         game->player->score *= 2;
@@ -47,15 +49,30 @@ void open_neighbour_tiles(Game *game, int row, int column) {
  * Sets Game state to PLAYING.
  * @return pointer to the Game
  */
+int generate_random_coordinates(int upper_range) {
+    return rand() % upper_range;
+}
 Game *create_game() {
     Game *game = (Game *) calloc(1, sizeof(Game));
     Player *player = (Player *) calloc(1, sizeof(Player));
     game->player = player;
     game->player->score = 1;
     game->game_state = PLAYING;
-    game->first_move = true;  // Set first move to true initially
+
+    // Вибираємо координати першого безпечного ходу для гравця
+    int first_move_row = generate_random_coordinates(MAX_ROW_COUNT);
+    int first_move_column = generate_random_coordinates(MAX_COLUMN_COUNT);
+
+    // Створюємо інші елементи гри
+    game->board = create_board(MAX_ROW_COUNT, MAX_COLUMN_COUNT, 0);
+    // Опціонально можна вивести координати першого безпечного ходу
+    printf("First move: %d, %d\n", first_move_row, first_move_column);
+    open_tile(game, first_move_row, first_move_column); // Відкриваємо перший безпечний хід
     return game;
 }
+
+
+
 
 
 /**
@@ -64,32 +81,28 @@ Game *create_game() {
  * Can change Game state to solved or failed.
  */
 void open_tile(Game *game, int input_row, int input_column) {
-    if (game->game_state != PLAYING || !is_input_data_correct(game->board, input_row, input_column)) {
+
+    if (game->game_state != PLAYING
+        || !is_input_data_correct(game->board, input_row, input_column)) {
         return;
     }
 
-    if (game->first_move) {
-        set_mines_randomly(game->board, input_row, input_column);
-        set_tile_values(game->board);
-        game->first_move = false;
-    }
+    if (game->board->tiles[input_row][input_column]->tile_state == CLOSED) {
+        game->board->tiles[input_row][input_column]->tile_state = OPEN;
 
-    Tile *tile = &game->board->tiles[input_row][input_column];
-    if (tile->tile_state == CLOSED) {
-        tile->tile_state = OPEN;
-        if (tile->is_mine) {
+        if (game->board->tiles[input_row][input_column]->is_mine) {
             game->game_state = FAILED;
             open_all_mines(game->board);
-            update_player_score(game, input_row, input_column);
-        } else {
-            if (tile->value == 0) {
-                open_neighbour_tiles(game, input_row, input_column);
-            }
-            if (is_game_solved(game->board)) {
-                game->game_state = SOLVED;
-                update_player_score(game, input_row, input_column);
-            }
         }
+
+        if (!game->board->tiles[input_row][input_column]->is_mine
+            && game->board->tiles[input_row][input_column]->value == 0) {
+            open_neighbour_tiles(game, input_row, input_column);
+        }
+        if (is_game_solved(game->board)) {
+            game->game_state = SOLVED;
+        }
+        update_player_score(game, input_row, input_column);
     }
 }
 
@@ -103,4 +116,3 @@ void destroy_game(Game *game) {
     free(game->player);
     free(game);
 }
-

@@ -12,7 +12,7 @@ bool is_mine_on(Board *board, int row, int column) {
     assert(board != NULL);
     return row >= 0 && row < board->row_count && column >= 0
            && column < board->column_count
-           && board->tiles[row][column].is_mine;
+           && board->tiles[row][column]->is_mine;
 }
 
 
@@ -46,10 +46,10 @@ void set_tile_values(Board *board) {
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
 
-            if (board->tiles[row][column].is_mine) {
-                board->tiles[row][column].value = -1;
+            if (board->tiles[row][column]->is_mine) {
+                board->tiles[row][column]->value = -1;
             } else {
-                board->tiles[row][column].value =
+                board->tiles[row][column]->value =
                         count_neighbour_mines(board, row, column);
             }
         }
@@ -64,8 +64,8 @@ void mark_all_mines(Board *board) {
     assert(board != NULL);
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
-            if (board->tiles[row][column].tile_state == CLOSED) {
-                board->tiles[row][column].tile_state = MARKED;
+            if (board->tiles[row][column]->tile_state == CLOSED) {
+                board->tiles[row][column]->tile_state = MARKED;
             }
         }
     }
@@ -85,22 +85,26 @@ int generate_random_coordinates(int upper_range) {
  * Generate random coordinates to row and column according to mine count value.
  * Randomly sets mines to the Board pointer
  */
-void set_mines_randomly(Board *board, int safe_row, int safe_column) {
+void set_mines_randomly(Board *board, int first_move_row, int first_move_column) {
     assert(board != NULL);
 
     int board_mine_count = 0;
     srand(time(NULL));
-    while (board_mine_count < board->mine_count) {
+    while (board_mine_count != board->mine_count) {
         int random_row = generate_random_coordinates(board->row_count);
         int random_column = generate_random_coordinates(board->column_count);
 
-        if (!((abs(random_row - safe_row) <= 1) && (abs(random_column - safe_column) <= 1)) &&
-            !board->tiles[random_row][random_column].is_mine) {
-            board->tiles[random_row][random_column].is_mine = true;
-            board_mine_count++;
+        // Перевіряємо, чи міна не збігається з першим ходом гравця
+        if (random_row != first_move_row || random_column != first_move_column) {
+            if (board->tiles[random_row][random_column]->is_mine == false) {
+                board->tiles[random_row][random_column]->is_mine = true;
+                board_mine_count++;
+            }
         }
     }
 }
+
+
 
 
 /**
@@ -109,27 +113,19 @@ void set_mines_randomly(Board *board, int safe_row, int safe_column) {
  */
 Board *create_board(int row_count, int column_count, int mine_count) {
     Board *board = (Board *) calloc(1, sizeof(Board));
-    if (!board) {
-        return NULL;  // Перевірка на успішне виділення пам'яті для дошки
-    }
-
     board->row_count = row_count;
     board->column_count = column_count;
     board->mine_count = mine_count;
 
-    // Ініціалізація клітинок
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
-            board->tiles[row][column].tile_state = CLOSED;
-            board->tiles[row][column].is_mine = false;
-            board->tiles[row][column].value = 0;  // Початкове значення для клітинок без мін
+            board->tiles[row][column] = (Tile *) calloc(1, sizeof(Tile));
+            board->tiles[row][column]->tile_state = CLOSED;
+            board->tiles[row][column]->is_mine = false;
         }
     }
-
-    // Міни розставляються після першого ходу, щоб забезпечити безпечний перший хід
-    // set_mines_randomly(board, -1, -1); // Ця функція викликається після першого відкриття клітинки
-    // set_tile_values(board); // Ця функція викликається після розміщення всіх мін
-
+    set_mines_randomly(board, row_count, column_count);
+    set_tile_values(board);
     return board;
 }
 
@@ -141,10 +137,11 @@ void destroy_board(Board *board) {
     assert(board != NULL);
 
     for (int row = 0; row < board->row_count; row++) {
-        free(board->tiles[row]);  // Звільнення пам'яті для масиву клітинок у кожному рядку
+        for (int column = 0; column < board->row_count; column++) {
+            free(board->tiles[row][column]);
+        }
     }
-    free(board->tiles);  // Звільнення пам'яті для масиву рядків
-    free(board);  // Звільнення пам'яті для структури дошки
+    free(board);
 }
 
 
@@ -156,8 +153,8 @@ bool is_game_solved(Board *board) {
     assert(board != NULL);
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
-            if (board->tiles[row][column].tile_state == CLOSED
-                && !board->tiles[row][column].is_mine) {
+            if (board->tiles[row][column]->tile_state == CLOSED
+                && !board->tiles[row][column]->is_mine) {
                 return false;
             }
         }
@@ -185,11 +182,10 @@ void open_all_mines(Board *board) {
     assert(board != NULL);
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
-            if (board->tiles[row][column].tile_state == CLOSED
-                && board->tiles[row][column].is_mine) {
-                board->tiles[row][column].tile_state = OPEN;
+            if (board->tiles[row][column]->tile_state == CLOSED
+                && board->tiles[row][column]->is_mine) {
+                board->tiles[row][column]->tile_state = OPEN;
             }
         }
     }
 }
-

@@ -23,7 +23,7 @@ typedef struct {
     int row_count;                                  /* Number of rows in the Board */
     int column_count;                               /* Number of columns in the Board */
     int mine_count;                                 /* Number of mines in the Board */
-    Tile tiles[MAX_ROW_COUNT][MAX_COLUMN_COUNT];  // Змініть на це, якщо використовуєте безпосередній доступ   /* 2-dimensional struct array of the tiles */
+    Tile *tiles[MAX_ROW_COUNT][MAX_COLUMN_COUNT];   /* 2-dimensional struct array of the tiles */
 } Board;
 
 Board *create_board(int row_count, int column_count, int mine_count);
@@ -31,11 +31,5 @@ void destroy_board(Board *board);
 bool is_game_solved(Board *board);
 bool is_input_data_correct(Board *board, int input_row, int input_column);
 void open_all_mines(Board *board);
-void set_mines_randomly(Board *board, int safe_row, int safe_column);
-void set_tile_values(Board *board);
-
-//bool is_input_data_correct(Board *board, int input_row, int input_column);
-//void open_all_mines(Board *board);
-//bool is_game_solved(Board *board);
 
 #endif //MINES_BOARD_H

@@ -23,7 +23,7 @@ void sort_players(Player *list_of_players, const int size) {
 }
 
 // Read scores from a file and sort them
-int read_scores(const char *filename, Player *list_of_players) {
+int read_scores( char *filename, Player *list_of_players) {
     assert(filename && list_of_players);
 
     FILE *file = fopen(filename, "r");
@@ -45,7 +45,7 @@ int read_scores(const char *filename, Player *list_of_players) {
 }
 
 // Save scores to a file
-void save_scores(const char *filename, const Player *list_of_players, int size) {
+void save_scores( char *filename,  Player *list_of_players, int size) {
     assert(filename && list_of_players);
 
     FILE *file = fopen(filename, "w");

@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include "game.h"
-
+#include "board.h"
 
 /**
  * Change players score.
@@ -14,7 +14,7 @@ void update_player_score(Game *game, int input_row, int input_column) {
         game->player->score /= 2;
     } else {
         game->player->score +=
-                game->board->tiles[input_row][input_column]->value;
+                game->board->tiles[input_row][input_column].value;
     }
     if (game->game_state == SOLVED) {
         game->player->score *= 2;
@@ -53,6 +53,7 @@ Game *create_game() {
     game->player = player;
     game->player->score = 1;
     game->game_state = PLAYING;
+    game->first_move = true;  // Set first move to true initially
     return game;
 }
 
@@ -63,28 +64,32 @@ Game *create_game() {
  * Can change Game state to solved or failed.
  */
 void open_tile(Game *game, int input_row, int input_column) {
-
-    if (game->game_state != PLAYING
-        || !is_input_data_correct(game->board, input_row, input_column)) {
+    if (game->game_state != PLAYING || !is_input_data_correct(game->board, input_row, input_column)) {
         return;
     }
 
-    if (game->board->tiles[input_row][input_column]->tile_state == CLOSED) {
-        game->board->tiles[input_row][input_column]->tile_state = OPEN;
+    if (game->first_move) {
+        set_mines_randomly(game->board, input_row, input_column);
+        set_tile_values(game->board);
+        game->first_move = false;
+    }
 
-        if (game->board->tiles[input_row][input_column]->is_mine) {
+    Tile *tile = &game->board->tiles[input_row][input_column];
+    if (tile->tile_state == CLOSED) {
+        tile->tile_state = OPEN;
+        if (tile->is_mine) {
             game->game_state = FAILED;
             open_all_mines(game->board);
+            update_player_score(game, input_row, input_column);
+        } else {
+            if (tile->value == 0) {
+                open_neighbour_tiles(game, input_row, input_column);
+            }
+            if (is_game_solved(game->board)) {
+                game->game_state = SOLVED;
+                update_player_score(game, input_row, input_column);
+            }
         }
-
-        if (!game->board->tiles[input_row][input_column]->is_mine
-            && game->board->tiles[input_row][input_column]->value == 0) {
-            open_neighbour_tiles(game, input_row, input_column);
-        }
-        if (is_game_solved(game->board)) {
-            game->game_state = SOLVED;
-        }
-        update_player_score(game, input_row, input_column);
     }
 }
 

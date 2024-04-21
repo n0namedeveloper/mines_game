@@ -13,6 +13,7 @@ typedef struct {
     Board *board;          /* Struct of the play field */
     Player *player;        /* Struct of user who is playing the Game */
     GameState game_state;  /* Enum for status of the Game */
+    bool first_move;
 } Game;
 
 Game *create_game();

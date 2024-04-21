@@ -23,7 +23,7 @@ typedef struct {
     int row_count;                                  /* Number of rows in the Board */
     int column_count;                               /* Number of columns in the Board */
     int mine_count;                                 /* Number of mines in the Board */
-    Tile *tiles[MAX_ROW_COUNT][MAX_COLUMN_COUNT];   /* 2-dimensional struct array of the tiles */
+    Tile tiles[MAX_ROW_COUNT][MAX_COLUMN_COUNT];  // Змініть на це, якщо використовуєте безпосередній доступ   /* 2-dimensional struct array of the tiles */
 } Board;
 
 Board *create_board(int row_count, int column_count, int mine_count);

@@ -49,9 +49,6 @@ void open_neighbour_tiles(Game *game, int row, int column) {
  * Sets Game state to PLAYING.
  * @return pointer to the Game
  */
-int generate_random_coordinates(int upper_range) {
-    return rand() % upper_range;
-}
 Game *create_game() {
     Game *game = (Game *) calloc(1, sizeof(Game));
     Player *player = (Player *) calloc(1, sizeof(Player));

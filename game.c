@@ -64,22 +64,32 @@ void open_tile(Game *game, int input_row, int input_column) {
 
     Tile *tile = game->board->tiles[input_row][input_column];
 
-    if (tile->tile_state == CLOSED) {
-        tile->tile_state = OPEN;
+    // Перевірка вже відкритих або позначених клітинок
+    if (tile->tile_state != CLOSED) {
+        return;
+    }
 
-        if (tile->is_mine) {
-            game->game_state = FAILED;
-            open_all_mines(game->board);
-            update_player_score(game, input_row, input_column); // Оновлення рахунку при завершенні гри
-        } else {
-            if (tile->value == 0) {
-                open_neighbour_tiles(game, input_row, input_column);
-            }
-            if (is_game_solved(game->board)) {
-                game->game_state = SOLVED;
-                update_player_score(game, input_row, input_column); // Оновлення рахунку при завершенні гри
-            }
+    tile->tile_state = OPEN;
+
+    // Якщо відкрита клітинка з міною
+    if (tile->is_mine) {
+        game->game_state = FAILED;
+        open_all_mines(game->board); // Відкриття всіх мін на дошці
+    } else {
+        // Якщо клітинка без міни і має значення 0, відкриваємо сусідні клітинки
+        if (tile->value == 0) {
+            open_neighbour_tiles(game, input_row, input_column);
         }
+    }
+
+    // Перевірка, чи гра вирішена після кожного відкриття клітинки
+    if (is_game_solved(game->board)) {
+        game->game_state = SOLVED;
+    }
+
+    // Оновлення рахунку гравця тільки якщо гра досі триває
+    if (game->game_state == PLAYING) {
+        update_player_score(game, input_row, input_column);
     }
 }
 

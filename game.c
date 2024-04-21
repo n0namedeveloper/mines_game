@@ -9,16 +9,11 @@
  * If game is solved/failed then multiples/divide the score by 2.
  */
 void update_player_score(Game *game, int input_row, int input_column) {
-
-    if (game->game_state == FAILED) {
-        game->player->score /= 2;
-    } else {
-        game->player->score +=
-                game->board->tiles[input_row][input_column]->value;
+    // Додаємо значення відкритої клітинки до рахунку лише якщо гра триває
+    if (game->game_state == PLAYING) {
+        game->player->score += game->board->tiles[input_row][input_column]->value;
     }
-    if (game->game_state == SOLVED) {
-        game->player->score *= 2;
-    }
+    // Переносимо логіку зміни рахунку при завершенні гри в інші частини коду, де стан гри змінюється
 }
 
 
@@ -63,28 +58,28 @@ Game *create_game() {
  * Can change Game state to solved or failed.
  */
 void open_tile(Game *game, int input_row, int input_column) {
-
-    if (game->game_state != PLAYING
-        || !is_input_data_correct(game->board, input_row, input_column)) {
+    if (game->game_state != PLAYING || !is_input_data_correct(game->board, input_row, input_column)) {
         return;
     }
 
-    if (game->board->tiles[input_row][input_column]->tile_state == CLOSED) {
-        game->board->tiles[input_row][input_column]->tile_state = OPEN;
+    Tile *tile = game->board->tiles[input_row][input_column];
 
-        if (game->board->tiles[input_row][input_column]->is_mine) {
+    if (tile->tile_state == CLOSED) {
+        tile->tile_state = OPEN;
+
+        if (tile->is_mine) {
             game->game_state = FAILED;
             open_all_mines(game->board);
+            update_player_score(game, input_row, input_column); // Оновлення рахунку при завершенні гри
+        } else {
+            if (tile->value == 0) {
+                open_neighbour_tiles(game, input_row, input_column);
+            }
+            if (is_game_solved(game->board)) {
+                game->game_state = SOLVED;
+                update_player_score(game, input_row, input_column); // Оновлення рахунку при завершенні гри
+            }
         }
-
-        if (!game->board->tiles[input_row][input_column]->is_mine
-            && game->board->tiles[input_row][input_column]->value == 0) {
-            open_neighbour_tiles(game, input_row, input_column);
-        }
-        if (is_game_solved(game->board)) {
-            game->game_state = SOLVED;
-        }
-        update_player_score(game, input_row, input_column);
     }
 }
 

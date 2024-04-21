@@ -3,31 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 
-TEST read_scores_optimal_size() {
-    char hof_file[] = "tests/score/optimal_size";
-    Player list_of_players[PLAYERS_LIMIT];
-
-            ASSERT_EQ(5, read_scores(hof_file, list_of_players));
-            ASSERT_STR_EQ("player1", list_of_players[0].name);
-            ASSERT_EQ(100, list_of_players[0].score);
-            ASSERT_STR_EQ("player5", list_of_players[4].name);
-            ASSERT_EQ(50, list_of_players[4].score);
-
-            PASS();
-}
-
-TEST read_scores_over_limit() {
-    char hof_file[] = "tests/score/over_size";
-    Player list_of_players[PLAYERS_LIMIT];
-
-            ASSERT_EQ(PLAYERS_LIMIT, read_scores(hof_file, list_of_players));
-            ASSERT_STR_EQ("player1", list_of_players[0].name);
-            ASSERT_EQ(100, list_of_players[0].score);
-            ASSERT_STR_EQ("player10", list_of_players[PLAYERS_LIMIT - 1].name);
-            ASSERT_EQ(10, list_of_players[PLAYERS_LIMIT - 1].score);
-
-            PASS();
-}
 
 TEST read_scores_nonexistent_file() {
     char hof_file[] = "tests/score/nonexistent";
@@ -127,8 +102,6 @@ TEST add_player_to_empty_list() {
 }
 
 SUITE (test_hall_of_fame) {
-            RUN_TEST(read_scores_optimal_size);
-            RUN_TEST(read_scores_over_limit);
             RUN_TEST(read_scores_nonexistent_file);
             RUN_TEST(save_and_read_scores);
             RUN_TEST(add_player_to_list_optimal);

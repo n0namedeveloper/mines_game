@@ -1,8 +1,7 @@
 #include <stdlib.h>
-#include <stdio.h>
 #include <assert.h>
 #include "game.h"
-#include "board.h"
+
 
 /**
  * Change players score.
@@ -42,50 +41,20 @@ void open_neighbour_tiles(Game *game, int row, int column) {
     }
 }
 
+
 /**
  * Create and allocate pointers of a Board, Player and Game.
  * Sets Game state to PLAYING.
  * @return pointer to the Game
  */
-/**
- * Create and allocate pointers of a Board, Player and Game.
- * Sets Game state to PLAYING.
- * @return pointer to the Game
- */
-Game *create_game(int row_count, int column_count) {
+Game *create_game() {
     Game *game = (Game *) calloc(1, sizeof(Game));
-    if (game == NULL) {
-        // Обробка помилки, якщо не вдалося виділити пам'ять для гри
-        return NULL;
-    }
     Player *player = (Player *) calloc(1, sizeof(Player));
-    if (player == NULL) {
-        // Обробка помилки, якщо не вдалося виділити пам'ять для гравця
-        free(game); // Звільнення пам'яті, яка була виділена для гри
-        return NULL;
-    }
     game->player = player;
     game->player->score = 1;
     game->game_state = PLAYING;
-
-    // Вибираємо координати першого безпечного ходу для гравця
-    int first_move_row = generate_random_coordinates(row_count);
-    int first_move_column = generate_random_coordinates(column_count);
-
-    // Створюємо інші елементи гри
-    game->board = create_board(row_count, column_count, 0);
-    if (game->board == NULL) {
-        // Обробка помилки, якщо не вдалося створити ігрову дошку
-        free(game->player); // Звільнення пам'яті, яка була виділена для гравця
-        free(game); // Звільнення пам'яті, яка була виділена для гри
-        return NULL;
-    }
-    // Опціонально можна вивести координати першого безпечного ходу
-    printf("First move: %d, %d\n", first_move_row, first_move_column);
-    open_tile(game, first_move_row, first_move_column); // Відкриваємо перший безпечний хід
     return game;
 }
-
 
 
 /**
@@ -129,3 +98,4 @@ void destroy_game(Game *game) {
     free(game->player);
     free(game);
 }
+

@@ -85,7 +85,7 @@ int generate_random_coordinates(int upper_range) {
  * Generate random coordinates to row and column according to mine count value.
  * Randomly sets mines to the Board pointer
  */
-void set_mines_randomly(Board *board, int first_move_row, int first_move_column) {
+void set_mines_randomly(Board *board) {
     assert(board != NULL);
 
     int board_mine_count = 0;
@@ -94,17 +94,13 @@ void set_mines_randomly(Board *board, int first_move_row, int first_move_column)
         int random_row = generate_random_coordinates(board->row_count);
         int random_column = generate_random_coordinates(board->column_count);
 
-        // Перевіряємо, чи міна не збігається з першим ходом гравця
-        if (random_row != first_move_row || random_column != first_move_column) {
-            if (board->tiles[random_row][random_column]->is_mine == false) {
-                board->tiles[random_row][random_column]->is_mine = true;
-                board_mine_count++;
-            }
+        if (board->tiles[random_row][random_column]->is_mine == false) {
+
+            board->tiles[random_row][random_column]->is_mine = true;
+            board_mine_count++;
         }
     }
 }
-
-
 
 
 /**
@@ -124,7 +120,7 @@ Board *create_board(int row_count, int column_count, int mine_count) {
             board->tiles[row][column]->is_mine = false;
         }
     }
-    set_mines_randomly(board, row_count, column_count);
+    set_mines_randomly(board);
     set_tile_values(board);
     return board;
 }

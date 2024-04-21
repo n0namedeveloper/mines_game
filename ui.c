@@ -1,4 +1,3 @@
-// ui.c
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
@@ -35,6 +34,20 @@ void read_player_name(Game *game) {
  */
 void play_game(Game *game) {
     assert(game != NULL);
+
+    // Ask the user for board size and mine count
+    int row_count, column_count, mine_count;
+    printf("Zadajte počet riadkov, stĺpcov a mín oddelené medzerou: ");
+    scanf("%d %d %d", &row_count, &column_count, &mine_count);
+
+    // Validate user input
+    if (row_count <= 0 || column_count <= 0 || mine_count <= 0 || mine_count >= row_count * column_count) {
+        printf("Neplatné hodnoty! Zadajte kladні числа, відмінні від нуля, і кількість мін менше, ніж загальна кількість клітинок.\n");
+        return;
+    }
+
+    // Create the game board with user-defined parameters
+    game->board = create_board(row_count, column_count, mine_count);
 
     Player list_of_players[PLAYERS_LIMIT];
     int size_of_list = read_scores(HOF_FILENAME, list_of_players);
@@ -101,9 +114,3 @@ void print_play_field(Game *game, int input_row, int input_column) {
 void print_input_rules() {
     printf("Zadajte číslo riadka, medzeru a číslo stĺpca. Napr. 2 3, 5 9\n");
 }
-
-// str_utils.c
-#include <ctype.h>
-#include "str_utils.h"
-
-/** Remove all spaces from a string. */

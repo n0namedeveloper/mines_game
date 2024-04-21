@@ -4,7 +4,6 @@
 #include "game.h"
 #include "board.h"
 
-
 /**
  * Change players score.
  * Adds value of opened tile to the score.
@@ -43,13 +42,12 @@ void open_neighbour_tiles(Game *game, int row, int column) {
     }
 }
 
-
 /**
  * Create and allocate pointers of a Board, Player and Game.
  * Sets Game state to PLAYING.
  * @return pointer to the Game
  */
-Game *create_game() {
+Game *create_game(int row_count, int column_count) {
     Game *game = (Game *) calloc(1, sizeof(Game));
     Player *player = (Player *) calloc(1, sizeof(Player));
     game->player = player;
@@ -57,19 +55,16 @@ Game *create_game() {
     game->game_state = PLAYING;
 
     // Вибираємо координати першого безпечного ходу для гравця
-    int first_move_row = generate_random_coordinates(MAX_ROW_COUNT);
-    int first_move_column = generate_random_coordinates(MAX_COLUMN_COUNT);
+    int first_move_row = generate_random_coordinates(row_count);
+    int first_move_column = generate_random_coordinates(column_count);
 
     // Створюємо інші елементи гри
-    game->board = create_board(MAX_ROW_COUNT, MAX_COLUMN_COUNT, 0);
+    game->board = create_board(row_count, column_count, 0);
     // Опціонально можна вивести координати першого безпечного ходу
     printf("First move: %d, %d\n", first_move_row, first_move_column);
     open_tile(game, first_move_row, first_move_column); // Відкриваємо перший безпечний хід
     return game;
 }
-
-
-
 
 
 /**

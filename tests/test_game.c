@@ -1,6 +1,8 @@
+// Додамо #include <time.h> для використання time() функції
 #include "greatest.h"
 #include "../board.h"
 #include "../game.h"
+#include <time.h>
 
 TEST open_mine() {
     Game *game = create_game();
@@ -13,9 +15,9 @@ TEST open_mine() {
             }
         }
     }
-    ASSERT_EQ(FAILED, game->game_state);
+            ASSERT_EQ(FAILED, game->game_state);
     destroy_game(game);
-    PASS();
+            PASS();
 }
 
 TEST open_tile_with_bad_coordinates() {
@@ -31,10 +33,12 @@ TEST open_tile_with_bad_coordinates() {
         }
     }
     destroy_game(game);
-    PASS();
+            PASS();
 }
 
 TEST count_score_after_move() {
+    // Додамо ініціалізацію генератора випадкових чисел
+    srand(time(NULL));
     Game *game = create_game();
     Board *board = create_board(10, 10, 70);
     game->board = board;
@@ -46,16 +50,18 @@ TEST count_score_after_move() {
         if (!game->board->tiles[row][column]->is_mine) {
             open_tile(game, row, column);
             score += game->board->tiles[row][column]->value;
-            ASSERT_EQ(score, game->player->score);
+                    ASSERT_EQ(score, game->player->score);
             is_closed_tile_open = true;
         }
     }
 
     destroy_game(game);
-    PASS();
+            PASS();
 }
 
 TEST count_score_when_game_failed() {
+    // Додамо ініціалізацію генератора випадкових чисел
+    srand(time(NULL));
     Game *game = create_game();
     Board *board = create_board(10, 10, 30);
     game->board = board;
@@ -64,19 +70,19 @@ TEST count_score_when_game_failed() {
         for (int column = 0; column < game->board->column_count; column++) {
             if (game->board->tiles[row][column]->is_mine) {
                 open_tile(game, row, column);
-                ASSERT_EQ(15, game->player->score);
+                        ASSERT_EQ(15, game->player->score);
                 break;
             }
         }
     }
 
     destroy_game(game);
-    PASS();
+            PASS();
 }
 
 SUITE (test_game) {
-    RUN_TEST(open_mine);
-    RUN_TEST(open_tile_with_bad_coordinates);
-    RUN_TEST(count_score_after_move);
-    RUN_TEST(count_score_when_game_failed);
+            RUN_TEST(open_mine);
+            RUN_TEST(open_tile_with_bad_coordinates);
+            RUN_TEST(count_score_after_move);
+            RUN_TEST(count_score_when_game_failed);
 }

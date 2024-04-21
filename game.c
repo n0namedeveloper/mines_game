@@ -8,13 +8,27 @@
  * Adds value of opened tile to the score.
  * If game is solved/failed then multiples/divide the score by 2.
  */
+//void update_player_score(Game *game, int input_row, int input_column) {
+//    // Додаємо значення відкритої клітинки до рахунку лише якщо гра триває
+//    if (game->game_state == PLAYING) {
+//        game->player->score += game->board->tiles[input_row][input_column]->value;
+//    }
+//    // Переносимо логіку зміни рахунку при завершенні гри в інші частини коду, де стан гри змінюється
+//}
+
 void update_player_score(Game *game, int input_row, int input_column) {
-    // Додаємо значення відкритої клітинки до рахунку лише якщо гра триває
-    if (game->game_state == PLAYING) {
-        game->player->score += game->board->tiles[input_row][input_column]->value;
+
+    if (game->game_state == FAILED) {
+        game->player->score /= 2;
+    } else {
+        game->player->score +=
+                game->board->tiles[input_row][input_column]->value;
     }
-    // Переносимо логіку зміни рахунку при завершенні гри в інші частини коду, де стан гри змінюється
+    if (game->game_state == SOLVED) {
+        game->player->score *= 2;
+    }
 }
+
 
 
 /**

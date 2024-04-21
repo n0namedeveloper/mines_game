@@ -41,7 +41,7 @@ void mark_all_mines(Board *board) {
     assert(board != NULL);
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
-            if (board->tiles[row][column]->tile_state == CLOSED) {
+            if (board->tiles[row][column]->is_mine) {
                 board->tiles[row][column]->tile_state = MARKED;
             }
         }
@@ -62,7 +62,7 @@ void set_mines_randomly(Board *board, int safe_row, int safe_column) {
         int random_column = generate_random_coordinates(board->column_count);
 
         if (!((abs(random_row - safe_row) <= 1) && (abs(random_column - safe_column) <= 1)) &&
-            board->tiles[random_row][random_column]->is_mine == false) {
+            !board->tiles[random_row][random_column]->is_mine) {
 
             board->tiles[random_row][random_column]->is_mine = true;
             board_mine_count++;
@@ -72,20 +72,18 @@ void set_mines_randomly(Board *board, int safe_row, int safe_column) {
 
 Board *create_board(int row_count, int column_count, int mine_count) {
     Board *board = (Board *)calloc(1, sizeof(Board));
-    if (!board) return NULL; // Checking the successful allocation of memory
+    if (!board) return NULL;
 
     board->row_count = row_count;
     board->column_count = column_count;
     board->mine_count = mine_count;
 
-    // Allocate memory for each cell
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
             board->tiles[row][column] = (Tile *)calloc(1, sizeof(Tile));
             if (!board->tiles[row][column]) {
-                // If you failed to allocate memory for a cell, you need to free the already allocated memory
-                for (int i = 0; i < row; i++) {
-                    for (int j = 0; j < board->column_count; j++) {
+                for (int i = 0; i <= row; i++) {
+                    for (int j = 0; j < (i < row ? board->column_count : column); j++) {
                         free(board->tiles[i][j]);
                     }
                 }
@@ -96,14 +94,12 @@ Board *create_board(int row_count, int column_count, int mine_count) {
             board->tiles[row][column]->is_mine = false;
         }
     }
-    // Notes: Mines will be placed after the first move of the user
     return board;
 }
 
 void destroy_board(Board *board) {
     assert(board != NULL);
 
-    // Freeing up memory for each cell
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
             free(board->tiles[row][column]);
@@ -112,5 +108,34 @@ void destroy_board(Board *board) {
     free(board);
 }
 
-// Remarks: It is necessary to additionally implement the logic of interaction with the user to determine the first move
-// and then call `set_mines_randomly` with coordinates that should not contain a mine.
+bool is_input_data_correct(Board *board, int input_row, int input_column) {
+    return input_row >= 0 && input_row < board->row_count &&
+           input_column >= 0 &&
+            input_column < board->column_count;
+}
+
+void open_all_mines(Board *board) {
+    assert(board != NULL);
+    for (int row = 0; row < board->row_count; row++) {
+        for (int column = 0; column < board->column_count; column++) {
+            if (board->tiles[row][column]->is_mine) {
+                board->tiles[row][column]->tile_state = OPEN;
+            }
+        }
+    }
+}
+
+bool is_game_solved(Board *board) {
+    assert(board != NULL);
+    for (int row = 0; row < board->row_count; row++) {
+        for (int column = 0; column < board->column_count; column++) {
+            Tile *tile = board->tiles[row][column];
+            // Якщо клітинка з міною не позначена, або безпечна клітинка закрита, гра ще не завершена
+            if ((tile->is_mine && tile->tile_state != MARKED) ||
+                (!tile->is_mine && tile->tile_state == CLOSED)) {
+                return false;
+            }
+        }
+    }
+    return true; // Усі міни позначені, і всі безпечні клітинки відкриті
+}

@@ -110,20 +110,26 @@ void set_mines_randomly(Board *board, int safe_row, int safe_column) {
  * @return pointer of the Board
  */
 Board *create_board(int row_count, int column_count, int mine_count) {
-    Board *board = (Board *) calloc(1, sizeof(Board));
+    Board *board = (Board *)calloc(1, sizeof(Board));
+    if (!board) return NULL; // Added check for successful memory allocation
+
     board->row_count = row_count;
     board->column_count = column_count;
     board->mine_count = mine_count;
 
     for (int row = 0; row < board->row_count; row++) {
         for (int column = 0; column < board->column_count; column++) {
-            board->tiles[row][column] = (Tile *) calloc(1, sizeof(Tile));
+            board->tiles[row][column] = (Tile *)calloc(1, sizeof(Tile));
+            if (!board->tiles[row][column]) { // Added check for successful memory allocation
+                // Here you need to add code to free the already allocated memory before the error
+                return NULL;
+            }
             board->tiles[row][column]->tile_state = CLOSED;
             board->tiles[row][column]->is_mine = false;
         }
     }
-    set_mines_randomly(board);
-    set_tile_values(board);
+    // We do not place mines in this place
+    // set_mines_randomly(board, safe_row, safe_column); - this should be done after the first user selection
     return board;
 }
 

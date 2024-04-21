@@ -85,23 +85,25 @@ int generate_random_coordinates(int upper_range) {
  * Generate random coordinates to row and column according to mine count value.
  * Randomly sets mines to the Board pointer
  */
-void set_mines_randomly(Board *board) {
+void set_mines_randomly(Board *board, int safe_row, int safe_column) {
     assert(board != NULL);
 
     int board_mine_count = 0;
-    srand(time(NULL));
-    while (board_mine_count != board->mine_count) {
+    srand(time(NULL)); // This can be called once in the main program, if necessary
+    while (board_mine_count < board->mine_count) {
         int random_row = generate_random_coordinates(board->row_count);
         int random_column = generate_random_coordinates(board->column_count);
 
-        if (board->tiles[random_row][random_column]->is_mine == false) {
+        // Checking that a randomly selected field is not the user's first choice
+        // and also does not lie around this choice
+        if (!((abs(random_row - safe_row) <= 1) && (abs(random_column - safe_column) <= 1)) &&
+            board->tiles[random_row][random_column]->is_mine == false) {
 
             board->tiles[random_row][random_column]->is_mine = true;
             board_mine_count++;
         }
     }
 }
-
 
 /**
  * Create and allocate pointer of the Board.

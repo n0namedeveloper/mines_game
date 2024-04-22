@@ -19,14 +19,16 @@ TEST open_tile_with_bad_coordinates() {
 }
 TEST count_score_after_move() {
     Game *game = create_game();
-    create_board(10, 10, 70);
+    Board *board = create_board(10, 10, 70);
+    game->board = board;
     destroy_game(game);
     PASS();
 }
 
 TEST count_score_when_game_failed() {
     Game *game = create_game();
-    create_board(10, 10, 30);
+    Board *board = create_board(10, 10, 30);
+     game->board = board;
     destroy_game(game);
     PASS();
 }

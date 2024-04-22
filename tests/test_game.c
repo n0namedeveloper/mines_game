@@ -60,6 +60,8 @@ TEST open_tile_with_bad_coordinates() {
     PASS();
 }
 
+
+
 TEST mine_mark_marks_then_unmarks() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 5); 
@@ -107,6 +109,54 @@ TEST win_game_on_opening_all_safe_tiles() {
     PASS();
 }
 
+TEST update_player_score_decreases_score_when_game_failed () {
+    Game *game = create_game();
+    Board *board = create_board(3, 3, 0); 
+    game->board = board;
+    game->game_state = FAILED;
+    game->player->score = 10;
+    update_player_score(game, 0, 0);
+    ASSERT_EQ(5, game->player->score);
+
+    destroy_game(game);
+    PASS();
+}
+
+
+TEST update_player_score_doubles_score_when_game_solved () {
+    Game *game = create_game();
+    Board *board = create_board(3, 3, 0);  
+    game->board = board;
+    game->game_state = SOLVED;
+    game->player->score = 10;
+    update_player_score(game, 0, 0);
+    ASSERT_EQ(20, game->player->score);
+
+    destroy_game(game);
+    PASS();
+}
+
+
+TEST open_neighbour_tiles_does_not_open_already_opened_tiles () {
+    Game *game = create_game();
+    Board *board = create_board(3, 3, 0);  
+    game->board = board;
+    for (int i = 0; i < game->board->row_count; i++) {
+        for (int j = 0; j < game->board->column_count; j++) {
+            open_tile(game, i, j);
+        }
+    }
+    open_neighbour_tiles(game, 1, 1);
+    for (int i = 0; i < game->board->row_count; i++) {
+        for (int j = 0; j < game->board->column_count; j++) {
+            ASSERT_EQ(OPEN, game->board->tiles[i][j]->tile_state);
+        }
+    }
+
+    destroy_game(game);
+    PASS();
+}
+
 
 SUITE (test_game) {
     RUN_TEST(open_mine);
@@ -116,5 +166,8 @@ SUITE (test_game) {
     RUN_TEST(mine_mark_marks_then_unmarks);
     RUN_TEST(mine_mark_out_of_bounds);
     RUN_TEST(win_game_on_opening_all_safe_tiles);
+    RUN_TEST(update_player_score_decreases_score_when_game_failed);
+    RUN_TEST(update_player_score_doubles_score_when_game_solved);
+    RUN_TEST(open_neighbour_tiles_does_not_open_already_opened_tiles);
 }
 

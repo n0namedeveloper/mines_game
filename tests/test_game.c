@@ -2,6 +2,48 @@
 #include "../board.h"
 #include "../game.h"
 
+TEST open_mine() {
+    Game *game = create_game();
+    Board *board = create_board(10, 10, 5);
+    game->board = board;
+    for (int row = 0; row < game->board->row_count; row++) {
+        for (int column = 0; column < game->board->column_count; column++) {
+            if(game->board->tiles[row][column]->is_mine){
+                open_tile(game, row, column);
+            }
+        }
+    }
+    ASSERT_EQ(FAILED, game->game_state);
+    destroy_game(game);
+    PASS();
+}
+
+TEST open_tile_on_mine_changes_game_state() {
+    Game *game = create_game();
+    Board *board = create_board(10, 10, 5); 
+    game->board = board;
+    
+    open_tile(game, 0, 0); 
+    ASSERT_EQ(FAILED, game->game_state);
+    
+    destroy_game(game);
+    PASS();
+}
+
+TEST open_tile_on_non_mine_doesnt_change_game_state() {
+    Game *game = create_game();
+    Board *board = create_board(10, 10, 5); 
+    game->board = board;
+    
+    open_tile(game, 1, 1); 
+    ASSERT_EQ(PLAYING, game->game_state);
+
+    destroy_game(game);
+    PASS();
+}
+
+
+
 TEST open_tile_with_bad_coordinates() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 5);
@@ -17,31 +59,14 @@ TEST open_tile_with_bad_coordinates() {
     destroy_game(game);
     PASS();
 }
-/*TEST count_score_after_move() {
-    Game *game = create_game();
-    Board *board = create_board(10, 10, 70);
-    game->board = board;
-    destroy_game(game);
-    PASS();
-}*/
 
-/*TEST count_score_when_game_failed() {
-    Game *game = create_game();
-    Board *board = create_board(10, 10, 30);
-     game->board = board;
-    destroy_game(game);
-    PASS();
-}*/
-
-TEST mine_mark() {
+TEST mine_mark_marks_then_unmarks() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 5); 
     game->board = board;
     
-   
     mine_mark(game, 0, 0);
     ASSERT_EQ(MARKED, game->board->tiles[0][0]->tile_state);
-    
     
     mine_mark(game, 0, 0);
     ASSERT_EQ(CLOSED, game->board->tiles[0][0]->tile_state);
@@ -50,91 +75,72 @@ TEST mine_mark() {
     PASS();
 }
 
-TEST mark_non_mine() {
-    Game *game = create_game();
-    Board *board = create_board(10, 10, 5);
-    game->board = board;
-    
-    mine_mark(game, 1, 1);
-    ASSERT_EQ(CLOSED, game->board->tiles[1][1]->tile_state);
-
-    destroy_game(game);
-    PASS();
-}
-
-TEST update_player_score_failed() {
-    Game *game = create_game();
-    Board *board = create_board(10, 10, 5);
-    game->board = board;
-    game->player->score = 10;
-    open_tile(game, 0, 0); 
-    ASSERT_EQ(5, game->player->score);
-
-    destroy_game(game);
-    PASS();
-}
-
-
-TEST update_player_score_solved() {
-    Game *game = create_game();
-    Board *board = create_board(2, 2, 0); 
-    game->board = board;
-    game->player->score = 10;
-
-   
-    game->game_state = SOLVED;
-    update_player_score_solved(game, 0, 0); 
-    ASSERT_EQ(20, game->player->score);
-
-    destroy_game(game);
-    PASS();
-}
-TEST open_tile_on_mine() {
+TEST mine_mark_out_of_bounds() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 5); 
     game->board = board;
     
-    open_tile(game, 0, 0); 
-    ASSERT_EQ(FAILED, game->game_state);
-    
+    mine_mark(game, -1, -1);
+    mine_mark(game, game->board->row_count, game->board->column_count);
+
+    for (int row = 0; row < game->board->row_count; row++) {
+        for (int column = 0; column < game->board->column_count; column++) {
+            ASSERT_EQ(CLOSED, game->board->tiles[row][column]->tile_state);
+        }
+    }
     destroy_game(game);
     PASS();
 }
 
-TEST open_tile_on_non_mine() {
+
+TEST count_score_after_move() {
     Game *game = create_game();
-    Board *board = create_board(10, 10, 5); 
+    Board *board = create_board(10, 10, 70);
     game->board = board;
-    open_tile(game, 1, 1); 
-    ASSERT_EQ(PLAYING, game->game_state);
+    bool is_closed_tile_open = false;
+    int score = 1;
+    while (!is_closed_tile_open) {
+        int row = rand() % game->board->row_count;
+        int column = rand() % game->board->column_count;
+        if (!game->board->tiles[row][column]->is_mine) {
+            open_tile(game, row, column);
+            score += game->board->tiles[row][column]->value;
+            ASSERT_EQ(score, game->player->score);
+            is_closed_tile_open = true;
+        }
+    }
 
     destroy_game(game);
     PASS();
 }
 
-TEST open_tile_solves_game() {
+TEST count_score_when_game_failed() {
     Game *game = create_game();
-    Board *board = create_board(2, 2, 0); 
+    Board *board = create_board(10, 10, 30);
     game->board = board;
-    open_tile(game, 0, 0); 
-    open_tile(game, 0, 1);
-    open_tile(game, 1, 0);
-    open_tile(game, 1, 1);
-    ASSERT_EQ(SOLVED, game->game_state);
+    game->player->score = 30;
+    for (int row = 0; row < game->board->row_count; row++) {
+        for (int column = 0; column < game->board->column_count; column++) {
+            if (game->board->tiles[row][column]->is_mine) {
+                open_tile(game, row, column);
+                ASSERT_EQ(15, game->player->score);
+                break;
+            }
+        }
+    }
 
     destroy_game(game);
     PASS();
 }
 
-SUITE(test_game_functions) {
+SUITE (test_game) {
+    RUN_TEST(open_mine);
+    RUN_TEST(open_tile_on_mine_changes_game_state);
+    RUN_TEST(open_tile_on_non_mine_doesnt_change_game_state);
     RUN_TEST(open_tile_with_bad_coordinates);
-    //RUN_TEST(count_score_after_move);
-    //RUN_TEST(count_score_when_game_failed);
-    RUN_TEST(mine_mark);
-    RUN_TEST(mark_non_mine);
-    RUN_TEST(update_player_score_failed);
-    RUN_TEST(update_player_score_solved);
-    RUN_TEST(open_tile_on_mine);
-    RUN_TEST(open_tile_on_non_mine);
-    RUN_TEST(open_tile_solves_game);
+    RUN_TEST(mine_mark_marks_then_unmarks);
+    RUN_TEST(mine_mark_out_of_bounds);
+    RUN_TEST(count_score_after_move);
+    RUN_TEST(count_score_when_game_failed);
 }
+

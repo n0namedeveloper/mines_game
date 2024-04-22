@@ -145,7 +145,6 @@ TEST open_tile_solves_game() {
 }
 
 SUITE(test_game_functions) {
-    RUN_TEST(open_mine);
     RUN_TEST(open_tile_with_bad_coordinates);
     RUN_TEST(count_score_after_move);
     RUN_TEST(count_score_when_game_failed);

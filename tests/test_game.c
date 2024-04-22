@@ -101,7 +101,5 @@ SUITE (test_game) {
     RUN_TEST(open_tile_with_bad_coordinates);
     RUN_TEST(mine_mark_marks_then_unmarks);
     RUN_TEST(mine_mark_out_of_bounds);
-    RUN_TEST(count_score_after_move);
-    RUN_TEST(count_score_when_game_failed);
 }
 

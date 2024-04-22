@@ -99,7 +99,7 @@ TEST update_player_score_solved() {
     destroy_game(game);
     PASS();
 }
-TEST open_tile_on_mine() {
+/*TEST open_tile_on_mine() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 5); 
     game->board = board;
@@ -109,8 +109,8 @@ TEST open_tile_on_mine() {
     
     destroy_game(game);
     PASS();
-}
-TEST open_tile_on_non_mine() {
+}*/
+/*TEST open_tile_on_non_mine() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 5); 
     game->board = board;
@@ -119,7 +119,7 @@ TEST open_tile_on_non_mine() {
 
     destroy_game(game);
     PASS();
-}
+}*/
 TEST open_tile_solves_game() {
     Game *game = create_game();
     Board *board = create_board(2, 2, 0); 

@@ -22,7 +22,7 @@ TEST open_tile_on_mine_changes_game_state() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 5); 
     game->board = board;
-    
+    game->board->tiles[0][0]->is_mine = true;
     open_tile(game, 0, 0); 
     ASSERT_EQ(FAILED, game->game_state);
     

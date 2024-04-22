@@ -105,7 +105,7 @@ TEST update_player_score_solved() {
 
    
     game->game_state = SOLVED;
-    update_player_score(game, 0, 0); 
+    update_player_score_solved(game, 0, 0); 
     ASSERT_EQ(20, game->player->score);
 
     destroy_game(game);

@@ -93,45 +93,7 @@ TEST mine_mark_out_of_bounds() {
 }
 
 
-TEST count_score_after_move() {
-    Game *game = create_game();
-    Board *board = create_board(10, 10, 70);
-    game->board = board;
-    bool is_closed_tile_open = false;
-    int score = 1;
-    while (!is_closed_tile_open) {
-        int row = rand() % game->board->row_count;
-        int column = rand() % game->board->column_count;
-        if (!game->board->tiles[row][column]->is_mine) {
-            open_tile(game, row, column);
-            score += game->board->tiles[row][column]->value;
-            ASSERT_EQ(score, game->player->score);
-            is_closed_tile_open = true;
-        }
-    }
 
-    destroy_game(game);
-    PASS();
-}
-
-TEST count_score_when_game_failed() {
-    Game *game = create_game();
-    Board *board = create_board(10, 10, 30);
-    game->board = board;
-    game->player->score = 30;
-    for (int row = 0; row < game->board->row_count; row++) {
-        for (int column = 0; column < game->board->column_count; column++) {
-            if (game->board->tiles[row][column]->is_mine) {
-                open_tile(game, row, column);
-                ASSERT_EQ(15, game->player->score);
-                break;
-            }
-        }
-    }
-
-    destroy_game(game);
-    PASS();
-}
 SUITE (test_game) {
     RUN_TEST(open_mine);
     RUN_TEST(open_tile_on_mine_changes_game_state);

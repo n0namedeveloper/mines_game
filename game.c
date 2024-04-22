@@ -73,16 +73,17 @@ void open_tile(Game *game, int input_row, int input_column) {
         tile->tile_state = OPEN;
         
         if (tile->is_mine) {
-            game->game_state = FAILED; // Встановлюємо стан гри на FAILED, якщо відкрита міна
-        } else if (tile->value == 0) {
-            open_neighbour_tiles(game, input_row, input_column);
+            game->game_state = FAILED;
+        } else if (is_game_solved(game->board)) {
+            game->game_state = SOLVED;
         }
         
-        if (is_game_solved(game->board)) {
-            game->game_state = SOLVED;
+        if (tile->value == 0) {
+            open_neighbour_tiles(game, input_row, input_column);
         }
     }
 }
+
 
 
 

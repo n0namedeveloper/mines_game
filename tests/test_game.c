@@ -41,7 +41,7 @@ TEST count_score_when_game_failed() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 30);
     game->board = board;
-    game->player->score = 30;
+    game->player->score = 15; 
     for (int row = 0; row < game->board->row_count; row++) {
         for (int column = 0; column < game->board->column_count; column++) {
             if (game->board->tiles[row][column]->is_mine) {

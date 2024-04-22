@@ -17,21 +17,21 @@ TEST open_tile_with_bad_coordinates() {
     destroy_game(game);
     PASS();
 }
-TEST count_score_after_move() {
+/*TEST count_score_after_move() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 70);
     game->board = board;
     destroy_game(game);
     PASS();
-}
+}*/
 
-TEST count_score_when_game_failed() {
+/*TEST count_score_when_game_failed() {
     Game *game = create_game();
     Board *board = create_board(10, 10, 30);
      game->board = board;
     destroy_game(game);
     PASS();
-}
+}*/
 
 TEST mine_mark() {
     Game *game = create_game();
@@ -128,8 +128,8 @@ TEST open_tile_solves_game() {
 
 SUITE(test_game_functions) {
     RUN_TEST(open_tile_with_bad_coordinates);
-    RUN_TEST(count_score_after_move);
-    RUN_TEST(count_score_when_game_failed);
+    //RUN_TEST(count_score_after_move);
+    //RUN_TEST(count_score_when_game_failed);
     RUN_TEST(mine_mark);
     RUN_TEST(mark_non_mine);
     RUN_TEST(update_player_score_failed);

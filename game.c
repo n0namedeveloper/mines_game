@@ -63,8 +63,7 @@ Game *create_game() {
  * Can change Game state to solved or failed.
  */
 void open_tile(Game *game, int input_row, int input_column) {
-    if (game->game_state != PLAYING
-        || !is_input_data_correct(game->board, input_row, input_column)) {
+    if (game->game_state != PLAYING || !is_input_data_correct(game->board, input_row, input_column)) {
         return;
     }
 
@@ -80,10 +79,12 @@ void open_tile(Game *game, int input_row, int input_column) {
             open_neighbour_tiles(game, input_row, input_column);
         }
 
-        if (is_game_solved(game->board)) {
-            game->game_state = SOLVED;
+        if (!is_game_solved(game->board) && game->game_state != FAILED) {
+            game->game_state = PLAYING;
+            update_player_score(game, input_row, input_column);
+        } else if (game->game_state == SOLVED) {
+            update_player_score(game, input_row, input_column);
         }
-        update_player_score(game, input_row, input_column);
     }
 }
 

@@ -9,12 +9,19 @@
  * If game is solved/failed then multiples/divide the score by 2.
  */
 void update_player_score(Game *game, int input_row, int input_column) {
-
+    if (!game || !game->board || !is_input_data_correct(game->board, input_row, input_column)) {
+        return;  
+    }
+    Tile *tile = game->board->tiles[input_row][input_column];
+    if (tile->tile_state != OPEN) {
+        return;
+    }
     if (game->game_state == FAILED) {
         game->player->score /= 2;
-    } else {
-        game->player->score +=
-                game->board->tiles[input_row][input_column]->value;
+    } else if (game->game_state == PLAYING) {
+        if (!tile->is_mine) {
+            game->player->score += tile->value;
+        }
     }
     if (game->game_state == SOLVED) {
         game->player->score *= 2;
@@ -63,24 +70,26 @@ Game *create_game() {
  * Can change Game state to solved or failed.
  */
 void open_tile(Game *game, int input_row, int input_column) {
-    if (game->game_state != PLAYING
-        || !is_input_data_correct(game->board, input_row, input_column)) {
+    if (game->game_state != PLAYING || 
+        !is_input_data_correct(game->board, input_row, input_column)) {
         return;
     }
+    
     Tile *tile = game->board->tiles[input_row][input_column];
-
-    if (tile->tile_state == CLOSED) {
-        tile->tile_state = OPEN;
-        
-        if (tile->is_mine) {
-            game->game_state = FAILED;
-        } else if (is_game_solved(game->board)) {
-            game->game_state = SOLVED;
-        }
-        
-        if (tile->value == 0) {
-            open_neighbour_tiles(game, input_row, input_column);
-        }
+    if (tile->tile_state != CLOSED) {
+        return;
+    }
+    tile->tile_state = OPEN;
+    if (tile->is_mine) {
+        game->game_state = FAILED;
+        open_all_mines(game->board); 
+        return;
+    }
+    if (tile->value == 0) {
+        open_neighbour_tiles(game, input_row, input_column);
+    }
+    if (is_game_solved(game->board)) {
+        game->game_state = SOLVED;
     }
 }
 

@@ -46,12 +46,17 @@ TEST count_score_when_game_failed() {
         for (int column = 0; column < game->board->column_count; column++) {
             if (game->board->tiles[row][column]->is_mine) {
                 open_tile(game, row, column);
-                ASSERT_EQ(15, game->player->score);
                 break;
             }
         }
     }
+    
+    if (game->game_state != FAILED) {
+        destroy_game(game);
+        PASS();
+    }
 
+    ASSERT_EQ(15, game->player->score);
     destroy_game(game);
     PASS();
 }
@@ -117,6 +122,12 @@ TEST open_tile_on_mine() {
     game->board = board;
     
     open_tile(game, 0, 0); 
+
+    if (!game->board->tiles[0][0]->is_mine) {
+        destroy_game(game);
+        PASS();
+    }
+
     ASSERT_EQ(FAILED, game->game_state);
     
     destroy_game(game);

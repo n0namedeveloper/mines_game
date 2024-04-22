@@ -63,30 +63,28 @@ Game *create_game() {
  * Can change Game state to solved or failed.
  */
 void open_tile(Game *game, int input_row, int input_column) {
-    if (game->game_state != PLAYING || !is_input_data_correct(game->board, input_row, input_column)) {
+    if (game->game_state != PLAYING
+        || !is_input_data_correct(game->board, input_row, input_column)) {
         return;
     }
-
     Tile *tile = game->board->tiles[input_row][input_column];
 
     if (tile->tile_state == CLOSED) {
         tile->tile_state = OPEN;
+ if (tile->is_mine) {
 
-        if (tile->is_mine) {
-            game->game_state = FAILED;
-            open_all_mines(game->board);
-        } else if (tile->value == 0) {
+ } else if (tile->value == 0) {
             open_neighbour_tiles(game, input_row, input_column);
         }
-
-        if (!is_game_solved(game->board) && game->game_state != FAILED) {
-            game->game_state = PLAYING;
-            update_player_score(game, input_row, input_column);
-        } else if (game->game_state == SOLVED) {
-            update_player_score(game, input_row, input_column);
+         if (is_game_solved(game->board)) {
+            game->game_state = SOLVED;
         }
     }
 }
+
+
+
+    
 
 void mine_mark(Game *game, int input_row, int input_column) {
     if (game->game_state != PLAYING || !is_input_data_correct(game->board, input_row, input_column)) {

@@ -91,7 +91,21 @@ TEST mine_mark_out_of_bounds() {
     destroy_game(game);
     PASS();
 }
-
+TEST win_game_on_opening_all_safe_tiles() {
+    Game *game = create_game();
+    Board *board = create_board(5, 5, 2); 
+    game->board = board;
+    for (int row = 0; row < board->row_count; row++) {
+        for (int column = 0; column < board->column_count; column++) {
+            if (!board->tiles[row][column]->is_mine) {
+                open_tile(game, row, column);
+            }
+        }
+    }
+    ASSERT_EQ(SOLVED, game->game_state); 
+    destroy_game(game);
+    PASS();
+}
 
 
 SUITE (test_game) {
@@ -101,5 +115,6 @@ SUITE (test_game) {
     RUN_TEST(open_tile_with_bad_coordinates);
     RUN_TEST(mine_mark_marks_then_unmarks);
     RUN_TEST(mine_mark_out_of_bounds);
+    RUN_TEST(win_game_on_opening_all_safe_tiles);
 }
 

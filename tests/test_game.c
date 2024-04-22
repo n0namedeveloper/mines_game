@@ -132,7 +132,6 @@ TEST count_score_when_game_failed() {
     destroy_game(game);
     PASS();
 }
-
 SUITE (test_game) {
     RUN_TEST(open_mine);
     RUN_TEST(open_tile_on_mine_changes_game_state);

@@ -84,6 +84,18 @@ TEST mark_non_mine() {
     PASS();
 }
 
+TEST update_player_score_failed() {
+    Game *game = create_game();
+    Board *board = create_board(10, 10, 5);
+    game->board = board;
+    game->player->score = 10;
+    open_tile(game, 0, 0); 
+    ASSERT_EQ(5, game->player->score);
+
+    destroy_game(game);
+    PASS();
+}
+
 
 TEST update_player_score_solved() {
     Game *game = create_game();
@@ -140,6 +152,7 @@ SUITE(test_game_functions) {
     RUN_TEST(count_score_when_game_failed);
     RUN_TEST(mine_mark);
     RUN_TEST(mark_non_mine);
+    RUN_TEST(update_player_score_failed);
     RUN_TEST(update_player_score_solved);
     RUN_TEST(open_tile_on_mine);
     RUN_TEST(open_tile_on_non_mine);

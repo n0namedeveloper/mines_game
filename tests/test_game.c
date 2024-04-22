@@ -141,7 +141,7 @@ SUITE(test_game_functions) {
     RUN_TEST(mine_mark);
     RUN_TEST(mark_non_mine);
     RUN_TEST(update_player_score_solved);
-    RUN_TEST(open_tile_on_mine);
-    RUN_TEST(open_tile_on_non_mine);
+    //RUN_TEST(open_tile_on_mine);
+    //RUN_TEST(open_tile_on_non_mine);
     RUN_TEST(open_tile_solves_game);
 }

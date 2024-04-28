@@ -33,3 +33,4 @@ bool is_input_data_correct(Board *board, int input_row, int input_column);
 void open_all_mines(Board *board);
 
 #endif //MINES_BOARD_H
+

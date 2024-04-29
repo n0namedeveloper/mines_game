@@ -98,4 +98,3 @@ void view_value(StringBuilder *sb, int value) {
     else
         sb_appendf(sb, "%d", value);
 }
-

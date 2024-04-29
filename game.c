@@ -22,10 +22,7 @@ void update_player_score(Game *game, int input_row, int input_column) {
 }
 
 
-/**
- * Open neighbour Tile if value of the clue is 0.
- * Checks main and mixed directions of the opened Tile.
- */
+
 void open_neighbour_tiles(Game *game, int row, int column) {
     assert(game != NULL);
     // iterates every possible direction of opened Tile

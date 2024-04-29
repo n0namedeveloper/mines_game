@@ -170,4 +170,3 @@ SUITE (test_game) {
     RUN_TEST(update_player_score_doubles_score_when_game_solved);
     RUN_TEST(open_neighbour_tiles_does_not_open_already_opened_tiles);
 }
-
